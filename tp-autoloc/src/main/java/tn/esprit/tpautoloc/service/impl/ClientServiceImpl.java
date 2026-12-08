@@ -1,8 +1,6 @@
 
 package tn.esprit.tpautoloc.service.impl;
 
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +12,8 @@ import tn.esprit.tpautoloc.service.IClientService;
 import tn.esprit.tpautoloc.web.dto.ClientDTO;
 import tn.esprit.tpautoloc.web.mapper.ClientMapper;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -24,25 +24,16 @@ public class ClientServiceImpl implements IClientService {
 
     @Override
     public ClientDTO create(ClientDTO dto) {
-
-        if (dto.getId() != null) {
-            throw new IllegalArgumentException(
-                    "Un nouveau client ne doit pas avoir d'identifiant");
-        }
-
         Client client = clientMapper.toEntity(dto);
 
         verifierClient(client);
 
-        Client saved = clientRepository.save(client);
-
-        return clientMapper.toDto(saved);
+        return clientMapper.toDto(
+                clientRepository.save(client));
     }
 
     @Override
-    @Transactional(readOnly = true)
     public ClientDTO findById(Long id) {
-
         Client client = clientRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Client", id));
@@ -51,9 +42,7 @@ public class ClientServiceImpl implements IClientService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<ClientDTO> findAll() {
-
         return clientRepository.findAll()
                 .stream()
                 .map(clientMapper::toDto)
@@ -62,30 +51,24 @@ public class ClientServiceImpl implements IClientService {
 
     @Override
     public ClientDTO update(Long id, ClientDTO dto) {
-
-        Client existant = clientRepository.findById(id)
+        Client client = clientRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Client", id));
 
-        existant.setNom(dto.getNom());
-        existant.setPrenom(dto.getPrenom());
-        existant.setEmail(dto.getEmail());
-        existant.setTelephone(dto.getTelephone());
-        existant.setNumPermis(dto.getNumPermis());
+        client.setNom(dto.getNom());
+        client.setPrenom(dto.getPrenom());
+        client.setEmail(dto.getEmail());
+        client.setTelephone(dto.getTelephone());
+        client.setNumPermis(dto.getNumPermis());
 
-        // On conserve la date d'inscription existante
-        // ainsi que les réservations associées.
+        verifierClient(client);
 
-        verifierClient(existant);
-
-        Client saved = clientRepository.save(existant);
-
-        return clientMapper.toDto(saved);
+        return clientMapper.toDto(
+                clientRepository.save(client));
     }
 
     @Override
     public void deleteById(Long id) {
-
         if (!clientRepository.existsById(id)) {
             throw new ResourceNotFoundException("Client", id);
         }
@@ -94,23 +77,33 @@ public class ClientServiceImpl implements IClientService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public long count() {
         return clientRepository.count();
     }
 
-    private void verifierClient(Client client) {
+    @Override
+    public boolean existsById(Long id) {
+        return clientRepository.existsById(id);
+    }
 
-        if (client.getNom() == null
-                || client.getNom().isBlank()) {
+    private void verifierClient(Client client) {
+        if (client.getNom() == null || client.getNom().isBlank()) {
             throw new IllegalArgumentException(
                     "Le nom du client est obligatoire");
         }
 
-        if (client.getPrenom() == null
-                || client.getPrenom().isBlank()) {
+        if (client.getEmail() == null || client.getEmail().isBlank()) {
             throw new IllegalArgumentException(
-                    "Le prénom du client est obligatoire");
+                    "L'adresse email est obligatoire");
         }
+    }
+
+    // Atelier 8
+    @Override
+    public List<ClientDTO> findByNomContaining(String nom) {
+        return clientRepository.findByNomContaining(nom)
+                .stream()
+                .map(clientMapper::toDto)
+                .toList();
     }
 }

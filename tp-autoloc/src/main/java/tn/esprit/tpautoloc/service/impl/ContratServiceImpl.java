@@ -1,6 +1,7 @@
 
 package tn.esprit.tpautoloc.service.impl;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +27,7 @@ import tn.esprit.tpautoloc.web.dto.PaiementDTO;
 
 import tn.esprit.tpautoloc.web.mapper.ContratMapper;
 import tn.esprit.tpautoloc.web.mapper.PaiementMapper;
+import tn.esprit.tpautoloc.web.dto.ChiffreAffaireAgenceDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -103,6 +105,21 @@ public class ContratServiceImpl implements IContratService {
         return contratMapper.toDto(saved);
     }
 
+
+    @Override
+    public List<ContratDTO> trouverContratsAEcheanceProche(
+            LocalDate aujourdhui,
+            LocalDate dateLimite) {
+
+        return contratRepository
+                .trouverContratsAEcheanceProche(
+                        aujourdhui, dateLimite)
+                .stream()
+                .map(contratMapper::toDto)
+                .toList();
+    }
+
+
     @Override
     @Transactional(readOnly = true)
     public ContratDTO findById(Long id) {
@@ -113,6 +130,13 @@ public class ContratServiceImpl implements IContratService {
 
         return contratMapper.toDto(contrat);
     }
+
+
+    @Override
+    public List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence() {
+        return contratRepository.chiffreAffaireParAgence();
+    }
+
 
     @Override
     @Transactional(readOnly = true)

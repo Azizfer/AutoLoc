@@ -1,12 +1,14 @@
 
 package tn.esprit.tpautoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
-import tn.esprit.tpautoloc.domain.Client;
-import tn.esprit.tpautoloc.domain.Reservation;
+import tn.esprit.tpautoloc.domain.enums.StatutReservation;
 import tn.esprit.tpautoloc.web.dto.ReservationRequestDTO;
 import tn.esprit.tpautoloc.web.dto.ReservationResponseDTO;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.tpautoloc.web.dto.TopClientDTO;
 
 public interface IReservationService {
 
@@ -23,10 +25,14 @@ public interface IReservationService {
 
     long count();
 
-    ReservationResponseDTO annulerReservation(Long id);
+    void annulerReservation(Long id);
 
-    // Méthodes de l'Atelier 6 conservées
-    Reservation creerReservation(Client client);
+    // Atelier 8
+    List<ReservationResponseDTO> findByStatut(
+            StatutReservation statut);
 
-    Reservation annulerReservation(Reservation reservation);
+    List<TopClientDTO> topClients(Pageable pageable);
+
+    List<ReservationResponseDTO> findByDateDebutBetween(
+            LocalDate debut, LocalDate fin);
 }

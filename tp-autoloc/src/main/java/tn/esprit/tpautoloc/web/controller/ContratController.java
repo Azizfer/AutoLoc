@@ -16,6 +16,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import tn.esprit.tpautoloc.service.IContratService;
 import tn.esprit.tpautoloc.web.dto.ContratDTO;
 import tn.esprit.tpautoloc.web.dto.ContratCreationDTO;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @RestController
 @RequestMapping("/contrats")
@@ -72,4 +74,20 @@ public class ContratController {
 
         return contratService.count();
     }
+
+    @GetMapping("/echeance-proche")
+    public ResponseEntity<List<ContratDTO>> trouverContratsAEcheanceProche(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate aujourdhui,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateLimite) {
+
+        return ResponseEntity.ok(
+                contratService.trouverContratsAEcheanceProche(
+                        aujourdhui, dateLimite));
+    }
+
 }

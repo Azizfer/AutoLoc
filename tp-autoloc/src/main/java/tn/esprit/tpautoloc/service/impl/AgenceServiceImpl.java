@@ -1,8 +1,6 @@
 
 package tn.esprit.tpautoloc.service.impl;
 
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,13 +12,18 @@ import tn.esprit.tpautoloc.service.IAgenceService;
 import tn.esprit.tpautoloc.web.dto.AgenceDTO;
 import tn.esprit.tpautoloc.web.mapper.AgenceMapper;
 
+import java.util.List;
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class AgenceServiceImpl implements IAgenceService {
 
-    private final AgenceMapper agenceMapper;
+    private static final String AGENCE = "Agence";
+
     private final IAgenceRepository agenceRepository;
+    private final AgenceMapper agenceMapper;
 
     @Override
     public AgenceDTO create(AgenceDTO dto) {
@@ -34,24 +37,21 @@ public class AgenceServiceImpl implements IAgenceService {
 
         verifierAgence(agence);
 
-        Agence saved = agenceRepository.save(agence);
-
-        return agenceMapper.toDto(saved);
+        return agenceMapper.toDto(
+                agenceRepository.save(agence));
     }
 
     @Override
-    @Transactional(readOnly = true)
     public AgenceDTO findById(Long id) {
 
         Agence agence = agenceRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Agence", id));
+                        new ResourceNotFoundException(AGENCE, id));
 
         return agenceMapper.toDto(agence);
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<AgenceDTO> findAll() {
 
         return agenceRepository.findAll()
@@ -63,49 +63,59 @@ public class AgenceServiceImpl implements IAgenceService {
     @Override
     public AgenceDTO update(Long id, AgenceDTO dto) {
 
-        Agence existante = agenceRepository.findById(id)
+        Agence agence = agenceRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Agence", id));
+                        new ResourceNotFoundException(AGENCE, id));
 
-        existante.setNom(dto.getNom());
-        existante.setVille(dto.getVille());
-        existante.setAdresse(dto.getAdresse());
-        existante.setTelephone(dto.getTelephone());
+        agence.setNom(dto.getNom());
+        agence.setVille(dto.getVille());
+        agence.setAdresse(dto.getAdresse());
+        agence.setTelephone(dto.getTelephone());
 
-        // Validation métier conservée
-        verifierAgence(existante);
+        verifierAgence(agence);
 
-        // Les collections employes et vehicules
-        // ne sont pas modifiées
-
-        Agence saved = agenceRepository.save(existante);
-
-        return agenceMapper.toDto(saved);
+        return agenceMapper.toDto(
+                agenceRepository.save(agence));
     }
 
     @Override
     public void deleteById(Long id) {
 
         if (!agenceRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Agence", id);
+            throw new ResourceNotFoundException(AGENCE, id);
         }
 
         agenceRepository.deleteById(id);
     }
 
     @Override
-    @Transactional(readOnly = true)
     public long count() {
         return agenceRepository.count();
     }
 
+    @Override
+    public boolean existsById(Long id) {
+        return agenceRepository.existsById(id);
+    }
+
     private void verifierAgence(Agence agence) {
 
-        if (agence.getNom() == null
-                || agence.getNom().isBlank()) {
-
+        if (agence.getNom() == null || agence.getNom().isBlank()) {
             throw new IllegalArgumentException(
                     "Le nom de l'agence est obligatoire");
         }
+
+        if (agence.getVille() == null || agence.getVille().isBlank()) {
+            throw new IllegalArgumentException(
+                    "La ville de l'agence est obligatoire");
+        }
+    }
+
+    // Atelier 8
+    @Override
+    public Optional<AgenceDTO> findByVille(String ville) {
+
+        return agenceRepository.findByVille(ville)
+                .map(agenceMapper::toDto);
     }
 }

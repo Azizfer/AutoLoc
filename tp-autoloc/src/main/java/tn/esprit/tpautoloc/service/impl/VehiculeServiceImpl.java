@@ -21,7 +21,11 @@ import tn.esprit.tpautoloc.service.IVehiculeService;
 
 import tn.esprit.tpautoloc.web.dto.VehiculeDTO;
 import tn.esprit.tpautoloc.web.mapper.VehiculeMapper;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
+import java.time.LocalDate;
+import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -65,6 +69,22 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return vehiculeMapper.toDto(saved);
     }
 
+
+    @Override
+    public boolean existsByIdVehiculeAndStatut(
+            Long vehiculeId, StatutVehicule statut) {
+
+        return vehiculeRepository.existsByIdVehiculeAndStatut(
+                vehiculeId, statut);
+    }
+
+    @Override
+    public long countByStatut(StatutVehicule statut) {
+
+        return vehiculeRepository.countByStatut(statut);
+    }
+
+
     // ================================
     // READ BY ID
     // ================================
@@ -78,6 +98,15 @@ public class VehiculeServiceImpl implements IVehiculeService {
                         new ResourceNotFoundException(VEHICULE, id));
 
         return vehiculeMapper.toDto(vehicule);
+    }
+
+    @Override
+    public List<VehiculeDTO> findAllByOrderByTarifJournalierAsc() {
+        return vehiculeRepository
+                .findAllByOrderByTarifJournalierAsc()
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
     }
 
     // ================================
@@ -206,6 +235,40 @@ public class VehiculeServiceImpl implements IVehiculeService {
         vehiculeRepository.save(vehicule);
     }
 
+    @Override
+    public List<VehiculeDTO> findByAgenceVille(String ville) {
+        return vehiculeRepository.findByAgenceVille(ville)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public Page<VehiculeDTO> findByStatut(
+            StatutVehicule statut, Pageable pageable) {
+
+        return vehiculeRepository.findByStatut(statut, pageable)
+                .map(vehiculeMapper::toDto);
+    }
+
+    // JPQL
+
+
+    @Override
+    public List<VehiculeDTO> rechercherVehiculesDisponibles(
+            String ville,
+            CategorieVehicule categorie,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+
+        return vehiculeRepository.rechercherVehiculesDisponibles(
+                        ville, categorie, dateDebut, dateFin)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+
     // ================================
     // VALIDATION METIER
     // ================================
@@ -220,4 +283,17 @@ public class VehiculeServiceImpl implements IVehiculeService {
                     "Le tarif journalier ne peut pas être négatif");
         }
     }
+
+
+    @Override
+    public List<VehiculeDTO> trouverVehiculesAReleaser(
+            LocalDate aujourdhui) {
+
+        return vehiculeRepository
+                .trouverVehiculesAReleaser(aujourdhui)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
 }

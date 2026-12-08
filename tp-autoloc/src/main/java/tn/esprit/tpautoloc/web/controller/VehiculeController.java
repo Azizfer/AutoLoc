@@ -16,7 +16,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 import tn.esprit.tpautoloc.service.IVehiculeService;
 import tn.esprit.tpautoloc.web.dto.VehiculeDTO;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
 @RestController
 @RequestMapping("/vehicules")
 @RequiredArgsConstructor
@@ -36,6 +41,18 @@ public class VehiculeController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(vehiculeService.create(dto));
     }
+
+
+    @GetMapping("/a-liberer")
+    public ResponseEntity<List<VehiculeDTO>> trouverVehiculesAReleaser(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate aujourdhui) {
+
+        return ResponseEntity.ok(
+                vehiculeService.trouverVehiculesAReleaser(aujourdhui));
+    }
+
 
     @GetMapping
     @Operation(summary = "Lister tous les véhicules")
@@ -76,6 +93,69 @@ public class VehiculeController {
         vehiculeService.deleteById(id);
     }
 
+    @GetMapping("/ville")
+    public ResponseEntity<List<VehiculeDTO>> findByAgenceVille(
+            @RequestParam String ville) {
+
+        return ResponseEntity.ok(
+                vehiculeService.findByAgenceVille(ville));
+    }
+
+
+    @GetMapping("/exists-statut")
+    public ResponseEntity<Boolean> existsByIdVehiculeAndStatut(
+            @RequestParam Long vehiculeId,
+            @RequestParam StatutVehicule statut) {
+
+        return ResponseEntity.ok(
+                vehiculeService.existsByIdVehiculeAndStatut(
+                        vehiculeId, statut));
+    }
+
+    @GetMapping("/count-statut")
+    public ResponseEntity<Long> countByStatut(
+            @RequestParam StatutVehicule statut) {
+
+        return ResponseEntity.ok(
+                vehiculeService.countByStatut(statut));
+    }
+
+
+    @GetMapping("/tri-tarif")
+    public ResponseEntity<List<VehiculeDTO>> findAllByOrderByTarifJournalierAsc() {
+
+        return ResponseEntity.ok(
+                vehiculeService.findAllByOrderByTarifJournalierAsc());
+    }
+
+    @GetMapping("/statut")
+    public ResponseEntity<Page<VehiculeDTO>> findByStatut(
+            @RequestParam StatutVehicule statut,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+
+        return ResponseEntity.ok(
+                vehiculeService.findByStatut(
+                        statut, PageRequest.of(page, size)));
+    }
+
+    // JPQL
+
+
+    @GetMapping("/disponibles")
+    public ResponseEntity<List<VehiculeDTO>> rechercherVehiculesDisponibles(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateFin) {
+
+        return ResponseEntity.ok(
+                vehiculeService.rechercherVehiculesDisponibles(
+                        ville, categorie, dateDebut, dateFin));
+    }
+    
     @PutMapping("/{vehiculeId}/agence/{agenceId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Affecter ou transférer un véhicule")

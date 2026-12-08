@@ -8,13 +8,18 @@ public interface IClientService {
 
     ClientDTO create(ClientDTO dto);
 
-    ClientDTO update(Long id, ClientDTO dto);
-
     ClientDTO findById(Long id);
 
     List<ClientDTO> findAll();
 
+    ClientDTO update(Long id, ClientDTO dto);
+
     void deleteById(Long id);
 
     long count();
+
+    boolean existsById(Long id);
+
+    // Atelier 8
+    List<ClientDTO> findByNomContaining(String nom);
 }

@@ -139,6 +139,15 @@ public class EmployeServiceImpl implements IEmployeService {
     }
 
     @Override
+    public List<EmployeDTO> findByAgenceNom(String nomAgence) {
+        return employeRepository.findByAgenceNom(nomAgence)
+                .stream()
+                .map(employeMapper::toDto)
+                .toList();
+    }
+
+
+    @Override
     public void desaffecterEmployeDeAgence(Long employeId) {
 
         Employe employe = employeRepository.findById(employeId)
