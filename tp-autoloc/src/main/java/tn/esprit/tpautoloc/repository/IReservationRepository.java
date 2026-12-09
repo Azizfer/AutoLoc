@@ -5,12 +5,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
 
 import tn.esprit.tpautoloc.domain.Reservation;
 import tn.esprit.tpautoloc.domain.enums.StatutReservation;
-
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Query;
 import tn.esprit.tpautoloc.web.dto.TopClientDTO;
 
 public interface IReservationRepository
@@ -36,19 +35,16 @@ public interface IReservationRepository
     boolean existsByVehicule_IdVehiculeAndStatut(
             Long vehiculeId, StatutReservation statut);
 
-
     @Query("""
-    SELECT new tn.esprit.tpautoloc.web.dto.TopClientDTO(
-        r.client.idClient,
-        r.client.nom,
-        r.client.prenom,
-        COUNT(r)
-    )
-    FROM Reservation r
-    GROUP BY r.client.idClient, r.client.nom, r.client.prenom
-    ORDER BY COUNT(r) DESC
-    """)
-
+        SELECT new tn.esprit.tpautoloc.web.dto.TopClientDTO(
+            r.client.idClient,
+            r.client.nom,
+            r.client.prenom,
+            COUNT(r)
+        )
+        FROM Reservation r
+        GROUP BY r.client.idClient, r.client.nom, r.client.prenom
+        ORDER BY COUNT(r) DESC
+        """)
     List<TopClientDTO> topClients(Pageable pageable);
-
 }
