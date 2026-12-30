@@ -73,7 +73,7 @@ public interface IVehiculeRepository
         SELECT DISTINCT v FROM Vehicule v
         JOIN Reservation r ON r.vehicule = v
         WHERE r.statut = 'CONFIRMEE'
-        AND r.dateFin = :aujourdhui
+        AND r.dateFin < :aujourdhui
         """)
     List<Vehicule> trouverVehiculesAReleaser(
             @Param("aujourdhui") LocalDate aujourdhui);

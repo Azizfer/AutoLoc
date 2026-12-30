@@ -120,6 +120,16 @@ public class VehiculeController {
                 vehiculeService.countByStatut(statut));
     }
 
+    @GetMapping("/test-performance")
+    public ResponseEntity<String> testerPerformanceAOP() {
+
+        long iterations = vehiculeService.testerPerformanceAOP();
+
+        return ResponseEntity.ok(
+                "Test terminé. Nombre d'itérations : " + iterations
+        );
+    }
+
 
     @GetMapping("/tri-tarif")
     public ResponseEntity<List<VehiculeDTO>> findAllByOrderByTarifJournalierAsc() {

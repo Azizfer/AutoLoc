@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface IAgenceService {
 
+    void testerExceptionAOP();
+
     AgenceDTO create(AgenceDTO dto);
 
     AgenceDTO findById(Long id);

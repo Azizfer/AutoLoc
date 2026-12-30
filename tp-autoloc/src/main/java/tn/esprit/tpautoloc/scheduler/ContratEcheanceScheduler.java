@@ -37,7 +37,7 @@ public class ContratEcheanceScheduler {
 
         contrats.forEach(c -> log.warn(
                 "[ALERTE ECHEANCE] Contrat #{} - reservation #{} - seuil {}h",
-                c.getIdContrat(), c.getReservation().getContrat(), seuilHeures
+                c.getIdContrat(), c.getReservation().getIdReservation(), seuilHeures
         ));
 
         log.info("[SCHEDULER] {} contrat(s) detecte(s)", contrats.size());

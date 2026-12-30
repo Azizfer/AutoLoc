@@ -84,5 +84,12 @@ public class AgenceController {
                 agenceService.findByVille(ville));
     }
 
+    @GetMapping("/test-exception")
+    public ResponseEntity<Void> testerExceptionAOP() {
+
+        agenceService.testerExceptionAOP();
+
+        return ResponseEntity.noContent().build();
+    }
     // JPQL
 }

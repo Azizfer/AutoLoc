@@ -13,6 +13,8 @@ import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
 
 public interface IVehiculeService {
 
+    long testerPerformanceAOP();
+
     VehiculeDTO create(VehiculeDTO dto);
 
     VehiculeDTO findById(Long id);
